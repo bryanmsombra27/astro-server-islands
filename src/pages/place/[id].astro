@@ -1,0 +1,59 @@
+---
+import type { GetStaticPaths } from "astro";
+import MainLayout from "../../layouts/MainLayout.astro";
+import { actions } from "astro:actions";
+import Star from "../../components/Star.astro";
+import { Image } from "astro:assets";
+import type { Place } from "../../generated/prisma/client";
+import { getPlacesFromDb } from "../../actions/places/get-places";
+
+export const getStaticPaths = (async () => {
+  //   const { data, error } = await actions.getPlaces();
+  const data = await getPlacesFromDb();
+  if (!data) throw new Error("No data for places");
+
+  return data.map((place: Place) => {
+    return {
+      params: {
+        id: place.id,
+      },
+      props: {
+        place,
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.params;
+
+const { place } = Astro.props;
+const imageUrl = `/assets/images/${place.image}`;
+---
+
+<MainLayout>
+  <div class="grid grid-cols-2 gap-2">
+    <div class="bg-white/80 p-5 rounded-xl">
+      <h1 class="text-2xl font-extrabold">#{place.id} - {place.title}</h1>
+      <div class="flex">
+        {
+          Array.from(
+            {
+              length: Math.round(+place.avg_rating),
+            },
+            (i) => <Star />
+          )
+        }
+      </div>
+      <p class="mt-5 italic">"{place.description}"</p>
+    </div>
+    <div>
+      <Image
+        class="w-full h-96 object-cover rounded-xl"
+        src={imageUrl}
+        width="800"
+        height="800"
+        alt={place.title}
+      />
+    </div>
+  </div>
+</MainLayout>

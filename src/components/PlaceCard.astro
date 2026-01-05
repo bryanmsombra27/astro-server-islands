@@ -1,0 +1,52 @@
+---
+import { Image } from "astro:assets";
+import type { Place } from "../generated/prisma/client";
+import Star from "./Star.astro";
+
+interface Props {
+  place: Place;
+}
+
+const { place } = Astro.props;
+---
+
+<!-- component --><!-- component --><!-- This is an example component -->
+<div class="max-w-2xl mx-auto">
+  <div
+    class="bg-white shadow-md rounded-lg max-w-sm dark:bg-gray-800 dark:border-gray-700"
+  >
+    <a href={`/place/${place.id}`}>
+      <Image
+        width="500"
+        height="500"
+        class="rounded-t-lg overflow-hidden"
+        src={`/assets/images/${place.image}`}
+        alt={place.description}
+      />
+    </a>
+    <div class="px-5 pb-5">
+      <h3
+        class="text-gray-900 font-semibold text-xl tracking-tight dark:text-white"
+      >
+        {place.title}
+      </h3>
+      <div class="flex flex-1 justify-between my-5">
+        <div class="flex">
+          {
+            Array.from(
+              {
+                length: Math.round(+place.avg_rating),
+              },
+              (i) => <Star />
+            )
+          }
+        </div>
+
+        <span
+          class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-blue-200 dark:text-blue-800 ml-3"
+          >{place.avg_rating}</span
+        >
+      </div>
+    </div>
+  </div>
+</div>
