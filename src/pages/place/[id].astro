@@ -6,6 +6,7 @@ import Star from "../../components/Star.astro";
 import { Image } from "astro:assets";
 import type { Place } from "../../generated/prisma/client";
 import { getPlacesFromDb } from "../../actions/places/get-places";
+import Availability from "../../components/Availability.astro";
 
 export const getStaticPaths = (async () => {
   //   const { data, error } = await actions.getPlaces();
@@ -45,6 +46,20 @@ const imageUrl = `/assets/images/${place.image}`;
         }
       </div>
       <p class="mt-5 italic">"{place.description}"</p>
+
+      <!-- SERVER ISLANDS -->
+      <Availability
+        placeId={place.id.toString()}
+        server:defer
+      >
+        <p
+          slot="fallback"
+          class="bg-gray-300 mt-5 text-center rounded-xl p-2 animate-pulse"
+        >
+          Verificando...
+        </p>
+      </Availability>
+      <!-- <p class="bg-green-300 mt-5 text-center rounded-xl p-2">Disponible</p> -->
     </div>
     <div>
       <Image

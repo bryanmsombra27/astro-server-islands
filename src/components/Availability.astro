@@ -1,0 +1,31 @@
+---
+import { actions } from "astro:actions";
+
+interface Props {
+  placeId: string;
+}
+
+const { placeId } = Astro.props;
+
+// const { data, error } = await actions.getAvailabilityById(placeId);
+const { data, error } = await Astro.callAction(
+  actions.getAvailabilityById,
+  placeId
+);
+if (!data) {
+  return Astro.redirect("/");
+}
+
+const { isAvailability, message } = data;
+console.log(isAvailability, "JASO");
+---
+
+<p
+  class="mt-5 text-center rounded-xl p-2"
+  class:list={[
+    { "bg-red-300": !isAvailability },
+    { "bg-green-300": isAvailability },
+  ]}
+>
+  {message}
+</p>
